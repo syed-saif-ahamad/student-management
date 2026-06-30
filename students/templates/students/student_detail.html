@@ -18,12 +18,20 @@
                     <p><strong>Roll No:</strong> {{ student.roll_no }}</p>
                     <p><strong>Name:</strong> {{ student.name }}</p>
                     <p><strong>Email:</strong> {{ student.email }}</p>
+                    <p><strong>CGPA:</strong> <span class="badge bg-primary fs-6">{{ student.cgpa|default:"0.00" }}</span></p>
                 </div>
                 <div class="col-md-6">
                     <p><strong>Department:</strong> {{ student.department }}</p>
                     <p><strong>Year:</strong> {{ student.year }}</p>
                     <p><strong>Phone:</strong> {{ student.phone }}</p>
                     <p><strong>Joining Date:</strong> {{ student.joining_date }}</p>
+                    <p><strong>Active Backlogs:</strong> 
+                        {% if student.backlog_count > 0 %}
+                            <span class="badge bg-danger fs-6">{{ student.backlog_count }}</span>
+                        {% else %}
+                            <span class="badge bg-success fs-6">None</span>
+                        {% endif %}
+                    </p>
                 </div>
             </div>
         </div>

@@ -12,6 +12,7 @@ urlpatterns = [
     path('analytics/', include('analytics_dashboard.urls')),
     path('chat/', include('chatbot.urls')),
     path('fees/', include('fees.urls')),
+    path('placements/', include('placements.urls')),
 ]
 
 if settings.DEBUG:

@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     'analytics_dashboard',
     'chatbot',
     'fees',
+    'placements',
 ]
 
 MIDDLEWARE = [
@@ -70,16 +71,26 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'sms_project.wsgi.application'
 
-# Neon PostgreSQL connection (falls back to DATABASE_URL env var in production)
-NEON_DB_URL = 'postgresql://neondb_owner:npg_jk2yH5ZDezFw@ep-cool-hill-apz2hth4.c-7.us-east-1.aws.neon.tech/neondb?sslmode=require'
+USE_SQLITE = os.environ.get('USE_SQLITE', 'False').lower() == 'true'
 
-DATABASES = {
-    'default': dj_database_url.config(
-        default=os.environ.get('DATABASE_URL', NEON_DB_URL),
-        conn_max_age=600,
-        ssl_require=True,
-    )
-}
+if USE_SQLITE:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
+else:
+    # Neon PostgreSQL connection (falls back to DATABASE_URL env var in production)
+    NEON_DB_URL = 'postgresql://neondb_owner:npg_jk2yH5ZDezFw@ep-cool-hill-apz2hth4.c-7.us-east-1.aws.neon.tech/neondb?sslmode=require'
+
+    DATABASES = {
+        'default': dj_database_url.config(
+            default=os.environ.get('DATABASE_URL', NEON_DB_URL),
+            conn_max_age=600,
+            ssl_require=True,
+        )
+    }
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},

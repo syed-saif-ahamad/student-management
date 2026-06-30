@@ -17,6 +17,9 @@ from .services import get_faculty_dashboard_context, get_student_performance_dat
 @faculty_required
 def faculty_dashboard(request):
     context = get_faculty_dashboard_context()
+    from placements.models import PlacementDrive, PlacementApplication
+    context['placement_drives_count'] = PlacementDrive.objects.count()
+    context['placed_students_count'] = PlacementApplication.objects.filter(status='Selected').values('student').distinct().count()
     return render(request, 'analytics/faculty_dashboard.html', context)
 
 
@@ -30,6 +33,10 @@ def student_dashboard(request):
     prediction = predict_final_score(student)
     performance = get_student_performance_data(student)
 
+    from placements.models import PlacementNotification, PlacementDrive
+    unread_notifications = PlacementNotification.objects.filter(student=student, is_read=False).order_by('-created_at')[:5]
+    upcoming_drives = PlacementDrive.objects.filter(status='Upcoming').order_by('drive_date')[:5]
+
     return render(request, 'analytics/student_dashboard.html', {
         'student': student,
         'attendance_pct': calculate_attendance_percentage(student),
@@ -38,6 +45,8 @@ def student_dashboard(request):
         'prediction': prediction,
         'performance_labels': json.dumps(performance['labels']),
         'performance_values': json.dumps(performance['values']),
+        'placement_notifications': unread_notifications,
+        'upcoming_drives': upcoming_drives,
     })
 
 

@@ -20,7 +20,7 @@ class StudentForm(forms.ModelForm):
         model = Student
         fields = [
             'roll_no', 'name', 'email', 'department',
-            'year', 'phone', 'joining_date',
+            'year', 'phone', 'joining_date', 'cgpa',
         ]
         widgets = {
             'roll_no': forms.TextInput(attrs={'class': 'form-control'}),
@@ -30,7 +30,14 @@ class StudentForm(forms.ModelForm):
             'year': forms.NumberInput(attrs={'class': 'form-control', 'min': 1, 'max': 4}),
             'phone': forms.TextInput(attrs={'class': 'form-control'}),
             'joining_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'cgpa': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0.00', 'max': '10.00'}),
         }
+
+    def clean_cgpa(self):
+        cgpa = self.cleaned_data.get('cgpa')
+        if cgpa is not None and (cgpa < 0 or cgpa > 10):
+            raise forms.ValidationError("CGPA must be between 0.00 and 10.00")
+        return cgpa
 
     def clean(self):
         cleaned = super().clean()

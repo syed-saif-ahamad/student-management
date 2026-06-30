@@ -354,6 +354,7 @@
             <th>Name</th>
             <th>Department</th>
             <th>Year</th>
+            <th>CGPA</th>
             <th>Overall Marks</th>
             <th>Attendance</th>
             <th>Backlogs</th>
@@ -369,6 +370,7 @@
             <td class="fw-semibold">{{ row.student.name }}</td>
             <td>{{ row.student.department }}</td>
             <td>Year {{ row.student.year }}</td>
+            <td><span class="badge bg-primary">{{ row.student.cgpa|default:"0.00" }}</span></td>
             <td>
               {% if row.overall_pct is not None %}
               <div class="d-flex align-items-center gap-2">

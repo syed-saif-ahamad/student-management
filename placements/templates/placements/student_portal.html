@@ -1,0 +1,264 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Placement Portal - SMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-mortarboard-fill me-2 text-primary"></i>Student Placement Portal</h2>
+        <div class="card bg-light border-0 shadow-sm px-3 py-2">
+            <span class="small text-muted">My Profile Eligibility:</span>
+            <span class="fw-semibold">
+                CGPA: <span class="badge bg-primary">{{ student.cgpa }}</span> · 
+                Backlogs: 
+                {% if student.backlog_count > 0 %}
+                    <span class="badge bg-danger">{{ student.backlog_count }}</span>
+                {% else %}
+                    <span class="badge bg-success">None</span>
+                {% endif %}
+            </span>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Main Filter & Opportunity Section -->
+        <div class="col-lg-8">
+            <!-- Filter Bar -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white fw-bold">
+                    <i class="bi bi-funnel me-1 text-primary"></i>Filter Placement Opportunities
+                </div>
+                <div class="card-body">
+                    <form method="get" class="row g-3 align-items-end">
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">Search Company / Role / Location</label>
+                            <input type="text" name="q" class="form-control" placeholder="Search..." value="{{ q }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label text-muted small">Min Package (LPA)</label>
+                            <input type="number" step="0.5" name="package" class="form-control" placeholder="e.g. 5" value="{{ package }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label text-muted small">Drive Status</label>
+                            <select name="status" class="form-select">
+                                <option value="">All Statuses</option>
+                                <option value="Upcoming" {% if status == 'Upcoming' %}selected{% endif %}>Upcoming</option>
+                                <option value="Ongoing" {% if status == 'Ongoing' %}selected{% endif %}>Ongoing</option>
+                                <option value="Completed" {% if status == 'Completed' %}selected{% endif %}>Completed</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label text-muted small">My Eligibility</label>
+                            <select name="eligibility" class="form-select">
+                                <option value="">All Drives</option>
+                                <option value="eligible" {% if eligibility == 'eligible' %}selected{% endif %}>Eligible Only</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary flex-grow-1">Search</button>
+                            <a href="{% url 'placements:student_portal' %}" class="btn btn-outline-secondary" title="Clear Filters">
+                                <i class="bi bi-x-lg"></i>
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Job/Drives Listing -->
+            <h4 class="mb-3">Placement Opportunities ({{ drives_list|length }})</h4>
+            <div class="row g-3">
+                {% for item in drives_list %}
+                <div class="col-12">
+                    <div class="card shadow-sm border-2 {% if item.applied_status %}border-success-subtle bg-success-subtle bg-opacity-10{% elif not item.is_eligible %}border-light bg-light bg-opacity-50{% else %}border-primary-subtle{% endif %}">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <!-- Company Details -->
+                                <div class="col-md-5">
+                                    <div class="d-flex align-items-start">
+                                        {% if item.drive.company_logo %}
+                                            <img src="{{ item.drive.company_logo.url }}" alt="{{ item.drive.company_name }}" class="rounded me-3 border" style="width: 50px; height: 50px; object-fit: contain;">
+                                        {% else %}
+                                            <div class="bg-light rounded text-primary fw-bold text-center me-3 border d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; font-size: 1.2rem;">
+                                                {{ item.drive.company_name|slice:":2"|upper }}
+                                            </div>
+                                        {% endif %}
+                                        <div>
+                                            <h5 class="mb-1 fw-bold text-dark">{{ item.drive.company_name }}</h5>
+                                            <p class="mb-0 text-primary fw-semibold">{{ item.drive.job_role }}</p>
+                                            <small class="text-muted">
+                                                <i class="bi bi-geo-alt me-1"></i>{{ item.drive.location }} · 
+                                                <i class="bi bi-briefcase me-1"></i>Package: <strong>{{ item.drive.package }} LPA</strong>
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Eligibility Checklist -->
+                                <div class="col-md-4 py-2 py-md-0 border-start border-end">
+                                    <div class="px-3">
+                                        <div class="small fw-semibold text-uppercase text-muted mb-2">Eligibility Status:</div>
+                                        <div class="d-flex flex-column gap-1">
+                                            <!-- CGPA Check -->
+                                            <div class="d-flex align-items-center justify-content-between">
+                                                <span class="small">CGPA (Req: &ge;{{ item.drive.min_cgpa }}):</span>
+                                                {% if item.is_cgpa_eligible %}
+                                                    <span class="badge bg-success-subtle text-success"><i class="bi bi-check-circle-fill me-1"></i>Eligible ({{ student.cgpa }})</span>
+                                                {% else %}
+                                                    <span class="badge bg-danger-subtle text-danger"><i class="bi bi-x-circle-fill me-1"></i>Ineligible ({{ student.cgpa }})</span>
+                                                {% endif %}
+                                            </div>
+                                            <!-- Backlog Check -->
+                                            <div class="d-flex align-items-center justify-content-between">
+                                                <span class="small">Backlogs (Req: &le;{{ item.drive.max_backlogs }}):</span>
+                                                {% if item.is_backlog_eligible %}
+                                                    <span class="badge bg-success-subtle text-success"><i class="bi bi-check-circle-fill me-1"></i>Eligible ({{ student.backlog_count }})</span>
+                                                {% else %}
+                                                    <span class="badge bg-danger-subtle text-danger"><i class="bi bi-x-circle-fill me-1"></i>Ineligible ({{ student.backlog_count }})</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Action Section -->
+                                <div class="col-md-3 text-end pt-3 pt-md-0">
+                                    <div class="d-flex flex-column justify-content-center h-100 gap-2">
+                                        <div class="small text-muted mb-1 text-center text-md-end">
+                                            Deadline:<br><strong>{{ item.drive.application_deadline|date:"d M Y, I:M p" }}</strong>
+                                        </div>
+
+                                        {% if item.applied_status %}
+                                            <div class="w-100 text-center">
+                                                {% if item.applied_status == 'Selected' %}
+                                                    <span class="badge bg-success py-2 w-100 fs-7"><i class="bi bi-trophy-fill me-1"></i>Selected</span>
+                                                {% elif item.applied_status == 'Rejected' %}
+                                                    <span class="badge bg-danger py-2 w-100 fs-7"><i class="bi bi-x-circle-fill me-1"></i>Rejected</span>
+                                                {% elif item.applied_status == 'Shortlisted' %}
+                                                    <span class="badge bg-info text-dark py-2 w-100 fs-7"><i class="bi bi-file-earmark-check-fill me-1"></i>Shortlisted</span>
+                                                {% elif item.applied_status == 'Interview Scheduled' %}
+                                                    <span class="badge bg-warning text-dark py-2 w-100 fs-7"><i class="bi bi-calendar-check-fill me-1"></i>Interview Scheduled</span>
+                                                {% else %}
+                                                    <span class="badge bg-secondary py-2 w-100 fs-7"><i class="bi bi-check-lg me-1"></i>Applied</span>
+                                                {% endif %}
+                                            </div>
+                                        {% elif item.drive.is_deadline_passed %}
+                                            <button class="btn btn-secondary btn-sm w-100" disabled>
+                                                <i class="bi bi-clock-history me-1"></i>Deadline Passed
+                                            </button>
+                                        {% elif item.is_eligible %}
+                                            <form method="post" action="{% url 'placements:apply_drive' item.drive.pk %}">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-success btn-sm w-100 shadow-sm">
+                                                    <i class="bi bi-check2-square me-1"></i>Apply Now
+                                                </button>
+                                            </form>
+                                        {% else %}
+                                            <button class="btn btn-outline-danger btn-sm w-100" disabled>
+                                                <i class="bi bi-shield-slash me-1"></i>Not Eligible
+                                            </button>
+                                        {% endif %}
+                                        
+                                        <a href="{% url 'placements:drive_detail' item.drive.pk %}" class="btn btn-outline-primary btn-sm w-100">
+                                            <i class="bi bi-info-circle me-1"></i>View Details
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center text-muted py-5 card shadow-sm bg-white">
+                    <i class="bi bi-search fs-1 mb-2 d-block"></i> No matching placement drives found.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Sidebar notifications & Tracking -->
+        <div class="col-lg-4">
+            <!-- Notifications Panel -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white fw-bold">
+                    <i class="bi bi-bell-fill me-2 text-warning"></i>Placement Notifications
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush" style="max-height: 250px; overflow-y: auto;">
+                        {% for notif in notifications %}
+                        <li class="list-group-item bg-light bg-opacity-75">
+                            <p class="small mb-1">{{ notif.message }}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted" style="font-size: 0.7rem;">{{ notif.created_at|date:"d M, H:i" }}</small>
+                                <a href="{% url 'placements:mark_notification_as_read' notif.pk %}" class="btn btn-xs btn-outline-primary py-0 px-2 text-decoration-none" style="font-size: 0.75rem;">
+                                    Mark as read
+                                </a>
+                            </div>
+                        </li>
+                        {% empty %}
+                        <li class="list-group-item text-center text-muted py-4">
+                            <i class="bi bi-bell-slash me-1"></i>No unread notifications.
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Application Tracking -->
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white fw-bold">
+                    <i class="bi bi-clock-history me-2 text-primary"></i>Track My Applications
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0 align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Drive Details</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for app in applied_opportunities %}
+                                <tr>
+                                    <td>
+                                        <span class="fw-semibold text-dark">{{ app.drive.company_name }}</span>
+                                        <br><span class="small text-muted">{{ app.drive.job_role }}</span>
+                                        <br><small class="text-muted" style="font-size: 0.75rem;">Applied: {{ app.applied_at|date:"d M Y" }}</small>
+                                    </td>
+                                    <td>
+                                        {% if app.status == 'Applied' %}
+                                            <span class="badge bg-secondary">Applied</span>
+                                        {% elif app.status == 'Shortlisted' %}
+                                            <span class="badge bg-info text-dark">Shortlisted</span>
+                                        {% elif app.status == 'Interview Scheduled' %}
+                                            <span class="badge bg-warning text-dark">Interview</span>
+                                        {% elif app.status == 'Selected' %}
+                                            <span class="badge bg-success">Selected</span>
+                                        {% elif app.status == 'Rejected' %}
+                                            <span class="badge bg-danger">Rejected</span>
+                                        {% endif %}
+                                        
+                                        {% if app.feedback %}
+                                            <br><small class="text-muted" title="{{ app.feedback }}" style="font-size: 0.7rem; cursor: help;">
+                                                <i class="bi bi-chat-left-text me-1"></i>Feedback
+                                            </small>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="2" class="text-center text-muted py-4">
+                                        <i class="bi bi-inbox me-1"></i>You haven't applied to any drives.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

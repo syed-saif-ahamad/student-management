@@ -114,6 +114,66 @@
         </div>
     </div>
 
+    <!-- Placement Updates and Notifications -->
+    <div class="row g-4 mb-4">
+        <!-- Notifications -->
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-bell-fill text-warning me-2"></i>Recent Placement Notifications</span>
+                    <a href="{% url 'placements:student_portal' %}" class="btn btn-sm btn-link text-decoration-none">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        {% for notif in placement_notifications %}
+                        <li class="list-group-item bg-light bg-opacity-50">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <p class="small mb-1 me-2">{{ notif.message }}</p>
+                                <a href="{% url 'placements:mark_notification_as_read' notif.pk %}" class="badge bg-secondary text-decoration-none">Dismiss</a>
+                            </div>
+                            <small class="text-muted" style="font-size: 0.75rem;">{{ notif.created_at|date:"d M Y, h:i A" }}</small>
+                        </li>
+                        {% empty %}
+                        <li class="list-group-item text-center text-muted py-4">
+                            <i class="bi bi-bell-slash me-2"></i>No new placement notifications.
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming drives -->
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-briefcase-fill text-primary me-2"></i>Upcoming Placement Drives</span>
+                    <a href="{% url 'placements:student_portal' %}" class="btn btn-sm btn-link text-decoration-none">View Portal</a>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        {% for drive in upcoming_drives %}
+                        <li class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong class="text-dark">{{ drive.company_name }}</strong>
+                                    <span class="badge bg-light text-dark ms-2 fw-semibold">{{ drive.package }} LPA</span>
+                                    <br><small class="text-muted">{{ drive.job_role }} · Drive: {{ drive.drive_date }}</small>
+                                </div>
+                                <a href="{% url 'placements:drive_detail' drive.pk %}" class="btn btn-sm btn-outline-primary py-1 px-3 rounded-pill">View</a>
+                            </div>
+                        </li>
+                        {% empty %}
+                        <li class="list-group-item text-center text-muted py-4">
+                            <i class="bi bi-briefcase me-2"></i>No upcoming placement drives.
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Important notices -->
     <div class="row g-3">
         <div class="col-md-12">

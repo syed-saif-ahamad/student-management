@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+
+{% block title %}Placement Dashboard - SMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-briefcase-fill me-2 text-primary"></i>Placement Management Dashboard</h2>
+        <a href="{% url 'placements:drive_create' %}" class="btn btn-primary shadow-sm">
+            <i class="bi bi-plus-lg me-1"></i>Add Placement Drive
+        </a>
+    </div>
+
+    <!-- Analytics Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card stat-card shadow-sm border-start border-primary border-4 h-100">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase small">Total Companies</h6>
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-building fs-3 text-primary me-2"></i>
+                        <h2 class="mb-0">{{ total_companies }}</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card shadow-sm border-start border-info border-4 h-100">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase small">Placement Drives</h6>
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-calendar-event fs-3 text-info me-2"></i>
+                        <h2 class="mb-0">{{ total_drives }}</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card shadow-sm border-start border-warning border-4 h-100">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase small">Total Applied</h6>
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-file-earmark-person fs-3 text-warning me-2"></i>
+                        <h2 class="mb-0">{{ total_applied }}</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card shadow-sm border-start border-success border-4 h-100">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase small">Students Placed</h6>
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-check-circle-fill fs-3 text-success me-2"></i>
+                        <h2 class="mb-0">{{ total_selected }}</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card stat-card shadow-sm border-start border-danger border-4 h-100">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase small">Highest Package</h6>
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-award fs-3 text-danger me-2"></i>
+                        <h2 class="mb-0 text-danger">{{ highest_package }} LPA</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card shadow-sm border-start border-dark border-4 h-100">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase small">Average Package</h6>
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-graph-up-arrow fs-3 text-dark me-2"></i>
+                        <h2 class="mb-0">{{ average_package }} LPA</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card shadow-sm border-start border-purple border-4 h-100" style="border-left-color: #6f42c1 !important;">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase small">Placement Percentage</h6>
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-percent fs-3 text-purple me-2" style="color: #6f42c1;"></i>
+                        <h2 class="mb-0" style="color: #6f42c1;">{{ placement_percentage }}%</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="row g-4">
+        <!-- Placement Drives List -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-table me-2 text-primary"></i>Active Drives</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Company</th>
+                                <th>Job Role</th>
+                                <th>Package</th>
+                                <th>Drive Date</th>
+                                <th>Eligibility</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for drive in drives %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        {% if drive.company_logo %}
+                                            <img src="{{ drive.company_logo.url }}" alt="{{ drive.company_name }}" class="rounded me-2" style="width: 30px; height: 30px; object-fit: contain;">
+                                        {% else %}
+                                            <div class="bg-light rounded text-primary fw-bold text-center me-2 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px; font-size: 0.8rem;">
+                                                {{ drive.company_name|slice:":2"|upper }}
+                                            </div>
+                                        {% endif %}
+                                        <div>
+                                            <span class="fw-semibold">{{ drive.company_name }}</span>
+                                            <br><small class="text-muted"><i class="bi bi-geo-alt me-1"></i>{{ drive.location }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ drive.job_role }}</td>
+                                <td><span class="badge bg-light text-dark fw-bold">{{ drive.package }} LPA</span></td>
+                                <td><small class="text-muted">{{ drive.drive_date }}</small></td>
+                                <td>
+                                    <small class="text-muted">
+                                        Min CGPA: <strong>{{ drive.min_cgpa }}</strong><br>
+                                        Max Backlogs: <strong>{{ drive.max_backlogs }}</strong>
+                                    </small>
+                                </td>
+                                <td>
+                                    {% if drive.status == 'Upcoming' %}
+                                        <span class="badge bg-primary">Upcoming</span>
+                                    {% elif drive.status == 'Ongoing' %}
+                                        <span class="badge bg-warning text-dark">Ongoing</span>
+                                    {% else %}
+                                        <span class="badge bg-success">Completed</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{% url 'placements:drive_detail' drive.pk %}" class="btn btn-outline-info" title="View Detail / Applicants">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a href="{% url 'placements:drive_update' drive.pk %}" class="btn btn-outline-warning" title="Edit Drive">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a href="{% url 'placements:drive_delete' drive.pk %}" class="btn btn-outline-danger" title="Delete Drive">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">
+                                    <i class="bi bi-inbox fs-2 mb-2 d-block"></i> No placement drives scheduled.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Applications -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white fw-bold">
+                    <i class="bi bi-activity me-2 text-primary"></i>Recent Applications
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        {% for app in recent_applications %}
+                        <li class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <strong class="text-dark">{{ app.student.name }}</strong>
+                                    <br><small class="text-muted">{{ app.student.roll_no }} · {{ app.student.department }}</small>
+                                    <br><span class="small text-muted">{{ app.drive.company_name }} — <em>{{ app.drive.job_role }}</em></span>
+                                </div>
+                                <div class="text-end">
+                                    {% if app.status == 'Applied' %}
+                                        <span class="badge bg-secondary">Applied</span>
+                                    {% elif app.status == 'Shortlisted' %}
+                                        <span class="badge bg-info text-dark">Shortlisted</span>
+                                    {% elif app.status == 'Interview Scheduled' %}
+                                        <span class="badge bg-warning text-dark">Interview</span>
+                                    {% elif app.status == 'Selected' %}
+                                        <span class="badge bg-success">Selected</span>
+                                    {% elif app.status == 'Rejected' %}
+                                        <span class="badge bg-danger">Rejected</span>
+                                    {% endif %}
+                                    <br><small class="text-muted" style="font-size: 0.75rem;">{{ app.applied_at|date:"d M Y" }}</small>
+                                </div>
+                            </div>
+                            <div class="text-end mt-1">
+                                <a href="{% url 'placements:drive_detail' app.drive.pk %}" class="btn btn-sm btn-link py-0 px-0 fs-7 text-decoration-none">Review Applicant</a>
+                            </div>
+                        </li>
+                        {% empty %}
+                        <li class="list-group-item text-center text-muted py-4">
+                            <i class="bi bi-envelope me-2"></i>No applications submitted yet.
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

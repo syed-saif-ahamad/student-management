@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - SMS{% endblock %}
+
+{% block content %}
+<div class="container my-4" style="max-width: 800px;">
+    <div class="mb-4">
+        <a href="{% url 'placements:faculty_dashboard' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+        </a>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white py-3 rounded-top">
+            <h4 class="mb-0 fw-bold"><i class="bi bi-briefcase-fill me-2"></i>{{ title }}</h4>
+        </div>
+        <div class="card-body p-4">
+            <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <!-- Company Details Row -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="{{ form.company_name.id_for_label }}" class="form-label fw-semibold">Company Name</label>
+                        {{ form.company_name }}
+                        {% if form.company_name.errors %}
+                            <div class="text-danger small mt-1">{{ form.company_name.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="{{ form.company_logo.id_for_label }}" class="form-label fw-semibold">Company Logo</label>
+                        {{ form.company_logo }}
+                        {% if form.company_logo.errors %}
+                            <div class="text-danger small mt-1">{{ form.company_logo.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Job Details Row -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="{{ form.job_role.id_for_label }}" class="form-label fw-semibold">Job Role</label>
+                        {{ form.job_role }}
+                        {% if form.job_role.errors %}
+                            <div class="text-danger small mt-1">{{ form.job_role.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-3">
+                        <label for="{{ form.package.id_for_label }}" class="form-label fw-semibold">CTC Package (LPA)</label>
+                        {{ form.package }}
+                        {% if form.package.errors %}
+                            <div class="text-danger small mt-1">{{ form.package.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-3">
+                        <label for="{{ form.location.id_for_label }}" class="form-label fw-semibold">Location</label>
+                        {{ form.location }}
+                        {% if form.location.errors %}
+                            <div class="text-danger small mt-1">{{ form.location.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="mb-3">
+                    <label for="{{ form.company_description.id_for_label }}" class="form-label fw-semibold">Job Description</label>
+                    {{ form.company_description }}
+                    {% if form.company_description.errors %}
+                        <div class="text-danger small mt-1">{{ form.company_description.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Dates Row -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="{{ form.application_deadline.id_for_label }}" class="form-label fw-semibold">Application Deadline</label>
+                        {{ form.application_deadline }}
+                        <div class="form-text small text-muted">Select date and time. Students cannot apply after this.</div>
+                        {% if form.application_deadline.errors %}
+                            <div class="text-danger small mt-1">{{ form.application_deadline.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-3">
+                        <label for="{{ form.drive_date.id_for_label }}" class="form-label fw-semibold">Drive Date</label>
+                        {{ form.drive_date }}
+                        {% if form.drive_date.errors %}
+                            <div class="text-danger small mt-1">{{ form.drive_date.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-3">
+                        <label for="{{ form.status.id_for_label }}" class="form-label fw-semibold">Drive Status</label>
+                        {{ form.status }}
+                        {% if form.status.errors %}
+                            <div class="text-danger small mt-1">{{ form.status.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Eligibility Row -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label for="{{ form.min_cgpa.id_for_label }}" class="form-label fw-semibold">Minimum CGPA Required</label>
+                        {{ form.min_cgpa }}
+                        {% if form.min_cgpa.errors %}
+                            <div class="text-danger small mt-1">{{ form.min_cgpa.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="{{ form.max_backlogs.id_for_label }}" class="form-label fw-semibold">Maximum Backlogs Allowed</label>
+                        {{ form.max_backlogs }}
+                        {% if form.max_backlogs.errors %}
+                            <div class="text-danger small mt-1">{{ form.max_backlogs.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Action buttons -->
+                <div class="d-flex justify-content-end gap-2 border-top pt-3">
+                    <a href="{% url 'placements:faculty_dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-4 shadow-sm">
+                        <i class="bi bi-check-lg me-1"></i>Save Placement Drive
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
