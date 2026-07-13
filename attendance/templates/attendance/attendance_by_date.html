@@ -116,13 +116,13 @@
             </div>
             <div class="progress" style="height: 12px;">
                 <div class="progress-bar bg-success"
-                     style="width: {{ stats.present }}%"
+                     style="--width: {{ stats.present }}%; width: var(--width);"
                      title="Present: {{ stats.present }}"></div>
                 <div class="progress-bar bg-warning"
-                     style="width: {{ stats.late }}%"
+                     style="--width: {{ stats.late }}%; width: var(--width);"
                      title="Late: {{ stats.late }}"></div>
                 <div class="progress-bar bg-danger"
-                     style="width: {{ stats.absent }}%"
+                     style="--width: {{ stats.absent }}%; width: var(--width);"
                      title="Absent: {{ stats.absent }}"></div>
             </div>
             <div class="d-flex gap-3 mt-2 small text-muted">

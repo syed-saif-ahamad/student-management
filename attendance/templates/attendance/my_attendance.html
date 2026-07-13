@@ -42,7 +42,7 @@
                 <div class="card-body">
                     <h6 class="text-muted text-uppercase">Present / Late</h6>
                     <div class="progress mt-2 mb-2" style="height:10px">
-                        <div class="progress-bar bg-success" style="width:{{ percentage }}%"></div>
+                        <div class="progress-bar bg-success" style="--width: {{ percentage }}%; width: var(--width);"></div>
                     </div>
                     <small class="text-muted">{{ percentage }}% attended</small>
                 </div>

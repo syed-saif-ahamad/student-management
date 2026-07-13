@@ -35,7 +35,7 @@
                                 {% if subj_pct >= 75 %}bg-success
                                 {% elif subj_pct >= 40 %}bg-warning
                                 {% else %}bg-danger{% endif %}"
-                                style="width:{{ subj_pct }}%">
+                                style="--width: {{ subj_pct }}%; width: var(--width);">
                             </div>
                         </div>
                         <small class="

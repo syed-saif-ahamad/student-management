@@ -71,7 +71,11 @@ def drive_create(request):
         students = Student.objects.all()
         notification_count = 0
         for student in students:
-            if student.cgpa >= drive.min_cgpa and student.backlog_count <= drive.max_backlogs:
+            student_cgpa = student.cgpa or Decimal('0.00')
+            drive_min_cgpa = drive.min_cgpa or Decimal('0.00')
+            student_backlogs = student.backlog_count or 0
+            drive_max_backlogs = drive.max_backlogs or 0
+            if student_cgpa >= drive_min_cgpa and student_backlogs <= drive_max_backlogs:
                 PlacementNotification.objects.create(
                     student=student,
                     drive=drive,

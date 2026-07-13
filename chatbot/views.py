@@ -5,8 +5,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
 import google.generativeai as genai
 
-# Configure Gemini AI if the API key is present
-api_key = os.environ.get('GEMINI_API_KEY')
+api_key = os.environ.get('AQ.Ab8RN6Iqf9mBayCqaXRexmE1XW25UcmOFJ9aKg6HI1rKnnCwvQ')
 if api_key:
     genai.configure(api_key=api_key)
 

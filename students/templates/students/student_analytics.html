@@ -379,7 +379,7 @@
                     {% if row.overall_pct >= 75 %}bg-success
                     {% elif row.overall_pct >= pass_threshold %}bg-warning
                     {% else %}bg-danger{% endif %}"
-                    style="width:{{ row.overall_pct }}%"></div>
+                    style="--width: {{ row.overall_pct }}%; width: var(--width);"></div>
                 </div>
                 <span class="small fw-semibold
                   {% if row.overall_pct >= 75 %}text-success
