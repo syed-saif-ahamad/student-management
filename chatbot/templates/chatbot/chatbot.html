@@ -207,6 +207,9 @@ document.addEventListener('DOMContentLoaded', function() {
         // Convert code blocks ```code``` to <code>
         message = message.replace(/```(.*?)```/gs, '<code class="bg-light p-1 rounded">$1</code>');
         
+        // Convert bullet points
+        message = message.replace(/^• /gm, '&bull; ');
+        
         return message;
     }
 
@@ -230,7 +233,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                    'X-CSRFToken': '{{ csrf_token }}'
                 },
                 body: JSON.stringify({
                     message: message
@@ -239,8 +242,9 @@ document.addEventListener('DOMContentLoaded', function() {
             
             const data = await response.json();
             
-            if (data.response) {
-                addBotMessage(data.response);
+            // Handle both 'response' and 'reply' fields for backward compatibility
+            if (data.response || data.reply) {
+                addBotMessage(data.response || data.reply);
             } else if (data.error) {
                 addErrorMessage(data.error);
             } else {
@@ -269,6 +273,4 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
-
-{% csrf_token %}
 {% endblock %}
