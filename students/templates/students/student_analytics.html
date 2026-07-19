@@ -52,21 +52,21 @@
           <label class="form-label text-muted small">Min Marks %</label>
           <input type="number" name="min_marks" class="form-control"
                  placeholder="e.g. 60" min="0" max="100"
-                 value="{{ f_min_marks }}">
+            value="{{ f_min_marks }}">
         </div>
 
         <div class="col-md-2">
           <label class="form-label text-muted small">Max Marks %</label>
           <input type="number" name="max_marks" class="form-control"
                  placeholder="e.g. 90" min="0" max="100"
-                 value="{{ f_max_marks }}">
+            value="{{ f_max_marks }}">
         </div>
 
         <div class="col-md-1">
           <label class="form-label text-muted small">Min Att %</label>
           <input type="number" name="min_att" class="form-control"
                  placeholder="75" min="0" max="100"
-                 value="{{ f_min_att }}">
+            value="{{ f_min_att }}">
         </div>
 
         <div class="col-md-1">
@@ -247,7 +247,7 @@
                 </td>
                 <td>
                   <a href="?department={{ sec.department }}&year={{ sec.year }}"
-                     class="btn btn-sm btn-outline-secondary py-0">Filter</a>
+                    class="btn btn-sm btn-outline-secondary py-0">Filter</a>
                 </td>
               </tr>
               {% endfor %}
@@ -271,7 +271,7 @@
     <div class="card-header bg-white fw-semibold d-flex justify-content-between">
       <span><i class="bi bi-exclamation-triangle-fill text-danger me-1"></i>Students with Backlogs</span>
       <a href="?backlog=yes{% if f_dept %}&department={{ f_dept }}{% endif %}{% if f_year %}&year={{ f_year }}{% endif %}"
-         class="btn btn-sm btn-outline-danger py-0">Show Only Backlogs</a>
+        class="btn btn-sm btn-outline-danger py-0">Show Only Backlogs</a>
     </div>
     <div class="table-responsive">
       <table class="table table-sm table-hover mb-0 align-middle">
@@ -316,7 +316,7 @@
             </td>
             <td>
               <a href="{% url 'students:detail' row.student.pk %}"
-                 class="btn btn-sm btn-outline-secondary py-0">View</a>
+                class="btn btn-sm btn-outline-secondary py-0">View</a>
             </td>
           </tr>
           {% endif %}
@@ -338,11 +338,11 @@
       <div class="d-flex gap-2 small text-muted align-items-center">
         <span>Sort:</span>
         <a href="?{% if f_dept %}department={{ f_dept }}&{% endif %}{% if f_year %}year={{ f_year }}&{% endif %}{% if f_backlog %}backlog={{ f_backlog }}&{% endif %}{% if f_min_marks %}min_marks={{ f_min_marks }}&{% endif %}{% if f_max_marks %}max_marks={{ f_max_marks }}&{% endif %}{% if f_min_att %}min_att={{ f_min_att }}&{% endif %}sort=marks"
-           class="btn btn-sm {% if f_sort == 'marks' %}btn-primary{% else %}btn-outline-secondary{% endif %} py-0">Marks</a>
+          class="btn btn-sm {% if f_sort == 'marks' %}btn-primary{% else %}btn-outline-secondary{% endif %} py-0">Marks</a>
         <a href="?{% if f_dept %}department={{ f_dept }}&{% endif %}{% if f_year %}year={{ f_year }}&{% endif %}{% if f_backlog %}backlog={{ f_backlog }}&{% endif %}{% if f_min_marks %}min_marks={{ f_min_marks }}&{% endif %}{% if f_max_marks %}max_marks={{ f_max_marks }}&{% endif %}{% if f_min_att %}min_att={{ f_min_att }}&{% endif %}sort=att"
-           class="btn btn-sm {% if f_sort == 'att' %}btn-primary{% else %}btn-outline-secondary{% endif %} py-0">Attendance</a>
+          class="btn btn-sm {% if f_sort == 'att' %}btn-primary{% else %}btn-outline-secondary{% endif %} py-0">Attendance</a>
         <a href="?{% if f_dept %}department={{ f_dept }}&{% endif %}{% if f_year %}year={{ f_year }}&{% endif %}{% if f_backlog %}backlog={{ f_backlog }}&{% endif %}{% if f_min_marks %}min_marks={{ f_min_marks }}&{% endif %}{% if f_max_marks %}max_marks={{ f_max_marks }}&{% endif %}{% if f_min_att %}min_att={{ f_min_att }}&{% endif %}sort=name"
-           class="btn btn-sm {% if f_sort == 'name' %}btn-primary{% else %}btn-outline-secondary{% endif %} py-0">Name</a>
+          class="btn btn-sm {% if f_sort == 'name' %}btn-primary{% else %}btn-outline-secondary{% endif %} py-0">Name</a>
       </div>
     </div>
     <div class="table-responsive">
@@ -411,13 +411,13 @@
             </td>
             <td>
               {% if row.overall_pct is not None %}
-                {% if row.overall_pct >= 75 and not row.has_backlog %}
-                <span class="badge bg-success">Good</span>
-                {% elif row.has_backlog %}
-                <span class="badge bg-danger">At Risk</span>
-                {% else %}
-                <span class="badge bg-warning text-dark">Average</span>
-                {% endif %}
+              {% if row.overall_pct >= 75 and not row.has_backlog %}
+              <span class="badge bg-success">Good</span>
+              {% elif row.has_backlog %}
+              <span class="badge bg-danger">At Risk</span>
+              {% else %}
+              <span class="badge bg-warning text-dark">Average</span>
+              {% endif %}
               {% else %}
               <span class="badge bg-secondary">No Data</span>
               {% endif %}
@@ -426,7 +426,7 @@
               <a href="{% url 'students:detail' row.student.pk %}"
                  class="btn btn-sm btn-outline-info py-0">View</a>
               <a href="{% url 'marks:list' %}?student={{ row.student.pk }}"
-                 class="btn btn-sm btn-outline-secondary py-0">Marks</a>
+                class="btn btn-sm btn-outline-secondary py-0">Marks</a>
             </td>
           </tr>
           {% empty %}

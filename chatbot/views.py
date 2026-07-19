@@ -1,51 +1,73 @@
-import os
 import json
-from django.http import JsonResponse
-from django.views.decorators.csrf import csrf_exempt
-from django.contrib.auth.decorators import login_required
+import os
 import google.generativeai as genai
+from django.conf import settings
+from django.http import JsonResponse
+from django.shortcuts import render
+from django.views.decorators.csrf import csrf_exempt
+from accounts.decorators import login_required
 
-api_key = os.environ.get('AQ.Ab8RN6Iqf9mBayCqaXRexmE1XW25UcmOFJ9aKg6HI1rKnnCwvQ')
-if api_key:
-    genai.configure(api_key=api_key)
+
+@login_required
+def chatbot_view(request):
+    return render(request, 'chatbot/chatbot.html')
+
 
 @csrf_exempt
-@login_required
 def chat_api(request):
-    if request.method == 'POST':
-        try:
-            data = json.loads(request.body)
-            user_message = data.get('message', '').strip()
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Only POST method allowed'}, status=405)
+
+    try:
+        data = json.loads(request.body)
+        user_message = data.get('message', '').strip()
+        
+        if not user_message:
+            return JsonResponse({'error': 'Message is required'}, status=400)
+
+        # Get API key from settings or environment
+        api_key = getattr(settings, 'GEMINI_API_KEY', '') or os.getenv('GEMINI_API_KEY')
+        
+        if not api_key:
+            return JsonResponse({
+                'response': '⚠️ **API Key Missing!**\n\nPlease configure GEMINI_API_KEY in your .env file or settings.py'
+            })
+
+        # Configure Gemini API
+        genai.configure(api_key=api_key)
+        
+        # Use the correct model name - gemini-1.5-flash is available
+        model = genai.GenerativeModel('gemini-1.5-flash')
+        
+        # Generate response with context about the student management system
+        context = (
+            "You are an AI assistant for a Student Management System. "
+            "Help users with questions about students, attendance, marks, fees, placements, and general academic queries. "
+            "Be helpful, concise, and professional. "
+        )
+        
+        full_prompt = f"{context}\n\nUser question: {user_message}"
+        
+        response = model.generate_content(full_prompt)
+        
+        if response.text:
+            return JsonResponse({'response': response.text})
+        else:
+            return JsonResponse({'error': 'No response generated from the AI model'}, status=500)
             
-            if not user_message:
-                return JsonResponse({'error': 'Message is required'}, status=400)
-            
-            # If no API key is set, return a mock response guiding the user
-            if not api_key:
-                mock_response = (
-                    "⚠️ **API Key Missing!**\n\n"
-                    "I cannot analyze or explain the meaning of your sentence because the `GEMINI_API_KEY` environment variable is not set.\n\n"
-                    "Please get a free API key from Google AI Studio and add it to your Vercel Environment Variables. Once added, I will be able to explain the meaning of: *" + user_message + "*"
-                )
-                return JsonResponse({'reply': mock_response})
-            
-            # Initialize Gemini model
-            model = genai.GenerativeModel('gemini-1.5-flash')
-            
-            # Construct a prompt giving the AI context about the user
-            context_prompt = (
-                f"You are a helpful dictionary and language AI assistant. "
-                f"The user ({request.user.username}) will give you a prompt, word, or sentence. "
-                f"Your primary job is to explain the exact meaning of the particular input sentence or word they provide. "
-                f"Keep your answers concise, educational, and formatted nicely with markdown. "
-                f"The user says: {user_message}"
-            )
-            
-            response = model.generate_content(context_prompt)
-            
-            return JsonResponse({'reply': response.text})
-            
-        except Exception as e:
-            return JsonResponse({'error': str(e)}, status=500)
-            
-    return JsonResponse({'error': 'Invalid request method'}, status=405)
+    except json.JSONDecodeError:
+        return JsonResponse({'error': 'Invalid JSON format'}, status=400)
+    except Exception as e:
+        error_msg = str(e)
+        
+        # Handle specific Gemini API errors
+        if '404' in error_msg and 'models/gemini' in error_msg:
+            return JsonResponse({
+                'response': '❌ **Model Error!**\n\nThe Gemini model is not accessible. Please check your API key permissions or try again later.'
+            })
+        elif 'API_KEY_INVALID' in error_msg or 'invalid API key' in error_msg.lower():
+            return JsonResponse({
+                'response': '🔑 **Invalid API Key!**\n\nPlease check your GEMINI_API_KEY in the .env file.'
+            })
+        else:
+            return JsonResponse({'error': f'An error occurred: {error_msg}'}, status=500)

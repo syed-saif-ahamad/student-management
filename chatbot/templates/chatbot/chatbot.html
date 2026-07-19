@@ -1,0 +1,274 @@
+{% extends 'core/base.html' %}
+
+{% block title %}AI Assistant - Student Management System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4><i class="fas fa-robot me-2"></i>AI Assistant</h4>
+                    <p class="mb-0">Ask questions about students, attendance, marks, fees, and more!</p>
+                </div>
+                <div class="card-body">
+                    <!-- Chat Messages Container -->
+                    <div id="chat-container" class="border rounded p-3 mb-3" style="height: 400px; overflow-y: auto; background-color: #f8f9fa;">
+                        <div id="chat-messages">
+                            <div class="message bot-message mb-3">
+                                <div class="d-flex">
+                                    <div class="me-2">
+                                        <span class="badge bg-primary rounded-pill">🤖</span>
+                                    </div>
+                                    <div class="message-content">
+                                        <div class="alert alert-info mb-0">
+                                            Hello! I'm your AI assistant for the Student Management System. 
+                                            I can help you with questions about students, attendance, marks, fees, placements, and other academic topics. 
+                                            How can I assist you today?
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Input Form -->
+                    <form id="chat-form" class="d-flex">
+                        <input type="text" 
+                               id="user-input" 
+                               class="form-control me-2" 
+                               placeholder="Ask me anything about the student management system..." 
+                               required>
+                        <button type="submit" 
+                                id="send-btn" 
+                                class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i> Send
+                        </button>
+                    </form>
+
+                    <!-- Loading indicator -->
+                    <div id="loading" class="text-center mt-3" style="display: none;">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2 text-muted">AI is thinking...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.message {
+    margin-bottom: 15px;
+}
+
+.user-message {
+    text-align: right;
+}
+
+.user-message .message-content {
+    background-color: #007bff;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 18px 18px 5px 18px;
+    display: inline-block;
+    max-width: 70%;
+}
+
+.bot-message .message-content {
+    background-color: white;
+    border: 1px solid #dee2e6;
+    padding: 10px 15px;
+    border-radius: 18px 18px 18px 5px;
+    display: inline-block;
+    max-width: 85%;
+}
+
+.bot-message .message-content .alert {
+    margin-bottom: 0 !important;
+}
+
+#chat-container {
+    scrollbar-width: thin;
+    scrollbar-color: #6c757d #f8f9fa;
+}
+
+#chat-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+#chat-container::-webkit-scrollbar-track {
+    background: #f8f9fa;
+}
+
+#chat-container::-webkit-scrollbar-thumb {
+    background: #6c757d;
+    border-radius: 4px;
+}
+
+#user-input:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const chatForm = document.getElementById('chat-form');
+    const userInput = document.getElementById('user-input');
+    const chatMessages = document.getElementById('chat-messages');
+    const loading = document.getElementById('loading');
+    const sendBtn = document.getElementById('send-btn');
+    const chatContainer = document.getElementById('chat-container');
+
+    // Auto-scroll to bottom
+    function scrollToBottom() {
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    // Add user message to chat
+    function addUserMessage(message) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = 'message user-message mb-3';
+        messageDiv.innerHTML = `
+            <div class="d-flex justify-content-end">
+                <div class="message-content">
+                    ${escapeHtml(message)}
+                </div>
+                <div class="ms-2">
+                    <span class="badge bg-success rounded-pill">👤</span>
+                </div>
+            </div>
+        `;
+        chatMessages.appendChild(messageDiv);
+        scrollToBottom();
+    }
+
+    // Add bot message to chat
+    function addBotMessage(message) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = 'message bot-message mb-3';
+        messageDiv.innerHTML = `
+            <div class="d-flex">
+                <div class="me-2">
+                    <span class="badge bg-primary rounded-pill">🤖</span>
+                </div>
+                <div class="message-content">
+                    <div class="alert alert-light mb-0">
+                        ${formatMessage(message)}
+                    </div>
+                </div>
+            </div>
+        `;
+        chatMessages.appendChild(messageDiv);
+        scrollToBottom();
+    }
+
+    // Add error message to chat
+    function addErrorMessage(error) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = 'message bot-message mb-3';
+        messageDiv.innerHTML = `
+            <div class="d-flex">
+                <div class="me-2">
+                    <span class="badge bg-danger rounded-pill">❌</span>
+                </div>
+                <div class="message-content">
+                    <div class="alert alert-danger mb-0">
+                        <strong>Error:</strong> ${escapeHtml(error)}
+                    </div>
+                </div>
+            </div>
+        `;
+        chatMessages.appendChild(messageDiv);
+        scrollToBottom();
+    }
+
+    // Escape HTML to prevent XSS
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Basic markdown-like formatting
+    function formatMessage(message) {
+        // Convert **bold** to <strong>
+        message = message.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        
+        // Convert *italic* to <em>
+        message = message.replace(/\*(.*?)\*/g, '<em>$1</em>');
+        
+        // Convert line breaks to <br>
+        message = message.replace(/\n/g, '<br>');
+        
+        // Convert code blocks ```code``` to <code>
+        message = message.replace(/```(.*?)```/gs, '<code class="bg-light p-1 rounded">$1</code>');
+        
+        return message;
+    }
+
+    // Handle form submission
+    chatForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const message = userInput.value.trim();
+        if (!message) return;
+        
+        // Add user message to chat
+        addUserMessage(message);
+        
+        // Clear input and show loading
+        userInput.value = '';
+        loading.style.display = 'block';
+        sendBtn.disabled = true;
+        
+        try {
+            const response = await fetch('{% url "chatbot:chat_api" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: JSON.stringify({
+                    message: message
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (data.response) {
+                addBotMessage(data.response);
+            } else if (data.error) {
+                addErrorMessage(data.error);
+            } else {
+                addErrorMessage('Unexpected response format');
+            }
+            
+        } catch (error) {
+            console.error('Chat error:', error);
+            addErrorMessage('Failed to connect to the AI assistant. Please try again.');
+        } finally {
+            loading.style.display = 'none';
+            sendBtn.disabled = false;
+            userInput.focus();
+        }
+    });
+
+    // Focus input on page load
+    userInput.focus();
+
+    // Handle Enter key in input
+    userInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            chatForm.dispatchEvent(new Event('submit'));
+        }
+    });
+});
+</script>
+
+{% csrf_token %}
+{% endblock %}
